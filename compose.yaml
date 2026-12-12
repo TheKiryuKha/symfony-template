@@ -13,7 +13,6 @@ services:
       args:
         - USER_ID=${USER_ID:-1000}
         - DATABASE_URL=postgresql://casino:secret@{SERVICE_NAME}-postgres:5432/{SERVICE_NAME}?serverVersion=16.16&charset=utf8
-
     volumes:
       - ./:/var/www/{SERVICE_NAME}
     networks:
@@ -32,5 +31,5 @@ services:
     volumes:
       - ./docker/postgres/data:/var/lib/postgresql/data
     networks:
-      - {DOCKER_NETWORK}
-    
+      - {DOCKER_NETWORK} 
+
