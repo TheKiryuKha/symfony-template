@@ -96,3 +96,4 @@ return (new PhpCsFixer\Config())
         'single_line_throw' => false, 
     ])
     ->setUsingCache(true);
+
