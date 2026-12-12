@@ -13,10 +13,16 @@ A starter project for standalone Symfony 8.2 microservices. It comes with PHP 8.
    make init
    ```
 
-3. Check that the app is running at `http://localhost:8080/api/health`.
+3. Check that the app is running.
 
    ```sh
-   curl --fail-with-body http://localhost:8080/api/health
+   make verify
+   ```
+
+4. Run code-quality checks.
+
+   ```sh
+   make cq
    ```
 
 ## Usage guide
@@ -25,10 +31,7 @@ A starter project for standalone Symfony 8.2 microservices. It comes with PHP 8.
 - `make logs` follows the container logs.
 - `make test` runs PHPUnit.
 - `make cq` runs linting, tests, and static analysis.
-
-## Make it your own
-
-Add your endpoints in `src/Controller/` and your tests in `tests/`. You can remove `init.sh` after setting the service and network names.
+- `make fix` fixes the code style.
 
 ## Found a bug?
 
