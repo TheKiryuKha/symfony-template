@@ -25,6 +25,9 @@ logs: ## Show logs
 update-app:
 	$(DC_EXEC) composer install
 
+verify:
+	@curl -i http://localhost:8080/api/health
+
 fix:
 	$(DC_EXEC) ./vendor/bin/php-cs-fixer fix
 	$(DC_EXEC) ./vendor/bin/rector
