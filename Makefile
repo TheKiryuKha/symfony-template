@@ -3,6 +3,8 @@ USER_ID=${shell id -u}
 DC = @USER_ID=$(USER_ID) docker compose
 DC_EXEC = $(DC) exec {SERVICE_NAME}
 
+.PHONY: init
+
 init: down build up update-app ## Initialize Environment
 
 build: ## Build services
