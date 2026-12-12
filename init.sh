@@ -72,4 +72,4 @@ while IFS= read -r -d '' file; do
     fi
 done
 
-echo "Initialization completed."
+echo "Initialization completed. You can delete this file. Run make init to complete installation"
