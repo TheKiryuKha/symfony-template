@@ -91,3 +91,4 @@ printf "\n"
 printf "  You can now safely delete this script.\n"
 printf "\n"
 printf "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
+
