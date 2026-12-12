@@ -29,6 +29,35 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 export SERVICE_NAME DOCKER_NETWORK
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Install Symfony
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+echo "Installing Symfony..."
+
+TEMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEMP_DIR"' EXIT
+
+docker run --rm \
+    -v "$TEMP_DIR:/app" \
+    composer:2 \
+    create-project symfony/skeleton:"8.2.x-dev" /app \
+    --no-interaction \
+    --no-install \
+    --no-scripts \
+    --ignore-platform-reqs
+
+cp -Rf "$TEMP_DIR"/. "$ROOT_DIR"/
+
+echo "Symfony skeleton installed."
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Replace template placeholders
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+echo "Configuring service: $SERVICE_NAME"
+echo "Configuring network: $DOCKER_NETWORK"
+
 find "$ROOT_DIR" \
     \( -type d \( -name .git -o -name vendor -o -name node_modules \) -prune \) \
     -o -type f ! -path "$ROOT_DIR/$(basename "$0")" -print0 |
