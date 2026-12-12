@@ -1,0 +1,12 @@
+**/*.log
+**/*.md
+**/.dockerignore
+**/.git/
+**/.gitattributes
+**/.gitignore
+**/.gitmodules
+**/docker-compose.yaml
+**/Dockerfile
+docker/postgres/data
+var/
+vendor/
