@@ -17,8 +17,17 @@
 
 set -euo pipefail
 
+# Colors
+RESET='\033[0m'
+BOLD='\033[1m'
+RED='\033[31m'
+GREEN='\033[32m'
+CYAN='\033[36m'
+YELLOW='\033[33m'
+
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 <service_name> <docker_network>"
+    printf "${RED}${BOLD}Error: Invalid arguments.${RESET}\n"
+    printf "Usage: %s <service_name> <docker_network>\n" "$0"
     exit 1
 fi
 
@@ -29,38 +38,17 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 export SERVICE_NAME DOCKER_NETWORK
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Install Symfony
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+printf "\n"
+printf "${CYAN}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
+printf "${CYAN}${BOLD}          PROJECT INITIALIZATION${RESET}\n"
+printf "${CYAN}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
+printf "\n"
+printf "  Service name   : ${BOLD}%s${RESET}\n" "$SERVICE_NAME"
+printf "  Docker network : ${BOLD}%s${RESET}\n" "$DOCKER_NETWORK"
+printf "\n"
 
-echo "Installing Symfony..."
+UPDATED_FILES=0
 
-TEMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TEMP_DIR"' EXIT
-
-docker run --rm \
-    -v "$TEMP_DIR:/app" \
-    composer:2 \
-    create-project symfony/skeleton:"8.2.x-dev" /app \
-    --no-interaction \
-    --no-install \
-    --no-scripts \
-    --ignore-platform-reqs
-
-cp -Rf "$TEMP_DIR"/. "$ROOT_DIR"/
-
-echo "Symfony skeleton installed."
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Replace template placeholders
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-echo "Configuring service: $SERVICE_NAME"
-echo "Configuring network: $DOCKER_NETWORK"
-
-find "$ROOT_DIR" \
-    \( -type d \( -name .git -o -name vendor -o -name node_modules \) -prune \) \
-    -o -type f ! -path "$ROOT_DIR/$(basename "$0")" -print0 |
 while IFS= read -r -d '' file; do
     if grep -IqE '\{SERVICE_NAME\}|\{DOCKER_NETWORK\}' "$file"; then
         perl -pi -e '
@@ -68,8 +56,38 @@ while IFS= read -r -d '' file; do
             s/\{DOCKER_NETWORK\}/$ENV{DOCKER_NETWORK}/g;
         ' "$file"
 
-        echo "Updated: $file"
-    fi
-done
+        printf "  ${GREEN}✔${RESET} %s\n" "${file#"$ROOT_DIR"/}"
 
-echo "Initialization completed. You can delete this file. Run make init to complete installation"
+        UPDATED_FILES=$((UPDATED_FILES + 1))
+    fi
+done < <(
+    find "$ROOT_DIR" \
+        \( -type d \( \
+            -name .git \
+            -o -name vendor \
+            -o -name node_modules \
+            -o -name var \
+        \) -prune \) \
+        -o -type f \
+        ! -path "$ROOT_DIR/$(basename "$0")" \
+        ! -name composer.lock \
+        ! -name symfony.lock \
+        -print0
+)
+
+printf "\n"
+printf "${GREEN}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
+printf "${GREEN}${BOLD}       ✔ INITIALIZATION COMPLETED${RESET}\n"
+printf "${GREEN}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
+printf "\n"
+printf "  Updated files  : %s\n" "$UPDATED_FILES"
+printf "  Service name   : %s\n" "$SERVICE_NAME"
+printf "  Docker network : %s\n" "$DOCKER_NETWORK"
+printf "\n"
+printf "  ${YELLOW}${BOLD}NEXT STEP${RESET}\n"
+printf "\n"
+printf "      ${BOLD}make init${RESET}\n"
+printf "\n"
+printf "  You can now safely delete this script.\n"
+printf "\n"
+printf "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}\n"
